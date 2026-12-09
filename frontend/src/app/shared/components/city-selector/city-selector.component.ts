@@ -60,6 +60,8 @@ const CITY_DISPLAY_NAMES: Record<string, string> = {
         <button class="set-btn" (click)="setCustomPin()" id="set-custom-pin-btn">Set Location</button>
         <p class="hint">Tip: right-click anywhere on Google Maps to copy coordinates.</p>
       </div>
+
+      <p class="error" *ngIf="error()">{{ error() }}</p>
     </div>
   `,
   styles: [`
@@ -95,6 +97,7 @@ const CITY_DISPLAY_NAMES: Record<string, string> = {
       font-family: var(--font-primary); cursor: pointer;
     }
     .hint { font-size: 0.7rem; color: var(--text-dim); margin: 0; }
+    .error { font-size: 0.75rem; color: var(--danger, #8a3626); margin: 0; }
   `]
 })
 export class CitySelectorComponent implements OnInit {
@@ -103,6 +106,7 @@ export class CitySelectorComponent implements OnInit {
   customMode = signal(false);
   customLat = signal(41.6543);
   customLng = signal(-91.5267);
+  error = signal('');
 
   constructor(private api: RouteApiService, public state: RouteStateService) {}
 
@@ -113,7 +117,8 @@ export class CitySelectorComponent implements OnInit {
         // Auto-select Iowa City if ready
         const iowa = cities.find(c => c.name === 'iowa_city' && c.status === 'ready');
         if (iowa) this.selectPreset(iowa);
-      }
+      },
+      error: () => this.error.set('Could not load cities. Refresh to try again.'),
     });
   }
 
@@ -136,9 +141,11 @@ export class CitySelectorComponent implements OnInit {
   setCustomPin(): void {
     const lat = this.customLat();
     const lng = this.customLng();
-    if (!lat || !lng) return;
+    // 0 is a valid coordinate; only reject empty/non-numeric input.
+    if (lat == null || lng == null || Number.isNaN(lat) || Number.isNaN(lng)) return;
 
     // Request graph build and start polling
+    this.error.set('');
     this.api.requestGraph(lat, lng).subscribe({
       next: ({ city_key }) => {
         this.activeKey.set(city_key);
@@ -150,7 +157,8 @@ export class CitySelectorComponent implements OnInit {
         });
         this.state.setGraphBuilding(true);
         this.customMode.set(false);
-      }
+      },
+      error: () => this.error.set('Could not start building a map for that location. Check the coordinates and try again.'),
     });
   }
 
