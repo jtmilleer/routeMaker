@@ -2,7 +2,7 @@
 # PURPOSE: Exposes graph build status for the Angular "building map" polling flow,
 #          and accepts custom location requests to trigger background graph builds.
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Path
 
 from backend.core.security import get_current_user
 from backend.models.schemas import GraphRequestBody, GraphStatusResponse
@@ -10,9 +10,15 @@ from backend.services import graph_service
 
 router = APIRouter(prefix="/api/graph", tags=["graph"])
 
+# A city_key is graph_service.city_key() output: rounded "<lat>_<lng>", e.g. "41.65_-91.53".
+CITY_KEY_PATTERN = r"^-?\d+(\.\d+)?_-?\d+(\.\d+)?$"
+
 
 @router.get("/status/{city_key}", response_model=GraphStatusResponse)
-async def graph_status(city_key: str):
+async def graph_status(
+    city_key: str = Path(..., pattern=CITY_KEY_PATTERN),
+    _: int = Depends(get_current_user),
+):
     """
     Poll the build status for a city graph.
     Angular's map-building-banner calls this every 3 seconds until status == "ready".
