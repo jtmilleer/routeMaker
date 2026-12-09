@@ -49,7 +49,7 @@ Every file opens with a `# LAYER: ... / # PURPOSE: ...` header — read it befor
 it states the file's contract more precisely than inferring from code.
 
 - `main.py` — FastAPI app, CORS, lifespan startup (creates DB tables, seeds/loads preset
-  city graphs, migrates legacy data files into `data/`).
+  city graphs, resumes GPS track backfills).
 - `core/config.py` — single `Settings` object (pydantic-settings) read from `backend/.env`.
   **Always import `settings` from here — never `os.getenv()` directly.**
 - `core/db.py` — async SQLAlchemy engine/session. `get_db()` is the FastAPI dependency

@@ -1,0 +1,10 @@
+# Tooling config only — the backend is not packaged and still installs from
+# backend/requirements.txt.
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+extend-exclude = [".venv", "frontend", "data"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]
