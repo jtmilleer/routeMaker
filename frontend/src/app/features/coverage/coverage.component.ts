@@ -31,6 +31,9 @@ L.Marker.prototype.options.icon = iconDefault;
 const RIDDEN_COLOR = '#5f7a52';    // sage green — streets you've ridden
 const UNRIDDEN_COLOR = '#b23a2e';  // red — streets you haven't
 const DEFAULT_CENTER: [number, number] = [41.6543, -91.5267];  // Iowa City
+// "not_found" right after saving a home base is transient (the build is still being
+// queued); this many in a row means the build never started, so stop polling.
+const MAX_NOT_FOUND_POLLS = 5;
 
 @Component({
   selector: 'app-coverage',
@@ -190,6 +193,7 @@ export class CoverageComponent implements AfterViewInit, OnDestroy {
   private cityKey = '';
   private pollActive = false;
   private pollTimer?: ReturnType<typeof setTimeout>;
+  private notFoundPolls = 0;
   private radiusDebounce?: ReturnType<typeof setTimeout>;
 
   constructor(
@@ -289,6 +293,7 @@ export class CoverageComponent implements AfterViewInit, OnDestroy {
   private startPolling(): void {
     if (this.pollActive || !this.cityKey) return;
     this.pollActive = true;
+    this.notFoundPolls = 0;
     this.pollGraph();
   }
 
@@ -297,8 +302,9 @@ export class CoverageComponent implements AfterViewInit, OnDestroy {
     if (this.pollTimer) { clearTimeout(this.pollTimer); this.pollTimer = undefined; }
   }
 
-  /** Poll until the area is ready, then load coverage. Stops on ready/error so it
-   *  never loops forever. Re-entry is guarded by pollActive. */
+  /** Poll until the area is ready, then load coverage. Stops on ready/error, or
+   *  after MAX_NOT_FOUND_POLLS consecutive not_found results, so it never loops
+   *  forever. Re-entry is guarded by pollActive. */
   private pollGraph(): void {
     if (!this.pollActive || !this.cityKey) return;
     this.api.getGraphStatus(this.cityKey).subscribe({
@@ -312,8 +318,12 @@ export class CoverageComponent implements AfterViewInit, OnDestroy {
         } else if (s.status === 'error') {
           this.stopPolling();
           this.error.set('Map build failed for this area. Try a different home base.');
+        } else if (s.status === 'not_found' && ++this.notFoundPolls >= MAX_NOT_FOUND_POLLS) {
+          this.stopPolling();
+          this.error.set('The map for this area never started building. Try saving your home base again.');
         } else {
           // "building" (or transient "not_found" just after queueing) — keep waiting.
+          if (s.status === 'building') this.notFoundPolls = 0;
           this.pollTimer = setTimeout(() => this.pollGraph(), 3000);
         }
       },
