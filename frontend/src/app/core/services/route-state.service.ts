@@ -32,6 +32,11 @@ export class RouteStateService {
   private _activeCity = new BehaviorSubject<ActiveCity | null>(null);
   readonly activeCity$ = this._activeCity.asObservable();
 
+  /** Current active city snapshot, for one-off reads outside a subscription. */
+  get activeCity(): ActiveCity | null {
+    return this._activeCity.value;
+  }
+
   // Graph build status (for custom pin locations)
   private _graphBuilding = new BehaviorSubject<boolean>(false);
   readonly graphBuilding$ = this._graphBuilding.asObservable();
