@@ -19,6 +19,10 @@ from backend.services import graph_service, model_service
 
 NUM_CANDIDATES = 30
 MAX_ATTEMPTS_MULTIPLIER = 10
+# A loop's midpoint must be at least this fraction of the target distance from
+# the start (straight line), so it reaches out instead of folding back on
+# itself. 0.085 keeps the old fixed 3 mi cutoff at the default 35 mi target.
+MIN_MIDPOINT_FRACTION = 0.085
 
 # Cache: city_key -> list of (node_id, name, lat, lng)
 _historic_sites_cache: dict[str, list] = {}
@@ -397,7 +401,7 @@ def _generate_loop(G, start_node, target_meters, target_miles, tolerance,
             dlng = math.radians(mid_lng - start_lng)
             a = math.sin(dlat / 2) ** 2 + math.cos(math.radians(start_lat)) * math.cos(math.radians(mid_lat)) * math.sin(dlng / 2) ** 2
             mid_dist_miles = 3958.8 * 2 * math.asin(math.sqrt(a))
-            if mid_dist_miles < 3.0:
+            if mid_dist_miles < target_miles * MIN_MIDPOINT_FRACTION:
                 continue
 
             all_edges = list(zip(full_path[:-1], full_path[1:]))
