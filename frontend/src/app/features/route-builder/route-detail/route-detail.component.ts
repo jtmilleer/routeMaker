@@ -87,7 +87,7 @@ const TYPE_LABELS: Record<string, string> = {
       position: absolute; top: 12px; left: 12px; right: 12px; z-index: 500;
       background: var(--bg-surface);
       border: 1px solid var(--border); border-top: 3px solid transparent; border-radius: 4px;
-      box-shadow: 3px 3px 0 rgba(60, 46, 30, 0.18);
+      box-shadow: var(--shadow-card);
       padding: 0.6rem 0.9rem;
     }
     .head { display: flex; align-items: baseline; gap: 0.75rem; }
@@ -129,8 +129,8 @@ const TYPE_LABELS: Record<string, string> = {
 
     .sites { display: flex; flex-wrap: wrap; gap: 0.3rem; width: 100%; }
     .site-tag {
-      font-family: var(--font-mono); font-size: 0.68rem; background: rgba(95, 122, 82, 0.14); color: #45592f;
-      border: 1px solid rgba(95, 122, 82, 0.35); border-radius: 3px; padding: 0.2rem 0.5rem;
+      font-family: var(--font-mono); font-size: 0.68rem; background: var(--sage-tint); color: var(--sage-ink);
+      border: 1px solid var(--sage-border); border-radius: 3px; padding: 0.2rem 0.5rem;
     }
   `]
 })

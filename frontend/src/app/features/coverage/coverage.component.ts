@@ -131,7 +131,7 @@ const DEFAULT_CENTER: [number, number] = [41.6543, -91.5267];  // Iowa City
     h1 { font-family: var(--font-display); font-size: 1.2rem; margin: 0 0 1rem; }
     .panel { display: flex; flex-direction: column; gap: 0.85rem; }
     .hint { color: var(--text-muted); font-size: 0.85rem; line-height: 1.4; margin: 0; }
-    .coords { font-family: monospace; font-size: 0.8rem; color: var(--text-secondary); margin: 0; }
+    .coords { font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-secondary); margin: 0; }
     .stat { display: flex; align-items: baseline; gap: 0.5rem; }
     .pct { font-family: var(--font-mono); font-size: 2.4rem; font-weight: 800; color: var(--accent, #a8471f); }
     .stat-label { color: var(--text-muted); }
@@ -144,11 +144,11 @@ const DEFAULT_CENTER: [number, number] = [41.6543, -91.5267];  // Iowa City
     .legend { display: flex; gap: 1rem; font-size: 0.8rem; color: var(--text-muted); }
     .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: middle; margin-right: 4px; }
     hr { border: none; border-top: 1px solid var(--border); width: 100%; margin: 0.25rem 0; }
-    .primary { background: var(--accent, #a8471f); border: none; border-radius: 4px; color: var(--on-accent, #f4ead4); padding: 0.6rem 0.75rem; font-weight: 700; cursor: pointer; font-family: var(--font-primary); box-shadow: 3px 3px 0 rgba(60, 46, 30, 0.25); }
-    .primary:hover:not(:disabled) { background: var(--accent-hover); transform: translate(-1px, -1px); box-shadow: 4px 4px 0 rgba(60, 46, 30, 0.3); }
+    .primary { background: var(--accent, #a8471f); border: none; border-radius: 4px; color: var(--on-accent, #f4ead4); padding: 0.6rem 0.75rem; font-weight: 700; cursor: pointer; font-family: var(--font-primary); box-shadow: var(--shadow-button); }
+    .primary:hover:not(:disabled) { background: var(--accent-hover); transform: translate(-1px, -1px); box-shadow: var(--shadow-button-hover); }
     .primary:disabled { opacity: 0.6; cursor: default; }
     .ghost { background: transparent; border: 1px solid var(--border); border-radius: 8px; color: var(--text-muted); padding: 0.5rem; cursor: pointer; font-family: var(--font-primary); }
-    .error { color: #8a3626; font-size: 0.82rem; margin: 0; }
+    .error { color: var(--danger); font-size: 0.82rem; margin: 0; }
     .routes { display: flex; flex-direction: column; gap: 0.4rem; }
     .route-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; color: var(--text-secondary); }
     .link { background: none; border: none; color: var(--accent, #a8471f); cursor: pointer; font-size: 0.82rem; }

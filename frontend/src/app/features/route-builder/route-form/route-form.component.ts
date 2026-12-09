@@ -111,13 +111,13 @@ type RouteType = 'regular' | 'hilly' | 'historic' | 'novel';
       border: none; border-radius: 4px; color: var(--on-accent); font-size: 0.95rem;
       font-weight: 700; font-family: var(--font-primary);
       cursor: pointer; transition: all 0.15s;
-      box-shadow: 3px 3px 0 rgba(60, 46, 30, 0.25);
+      box-shadow: var(--shadow-button);
       margin-top: 0.5rem;
     }
-    .generate-btn:hover:not(:disabled) { background: var(--accent-hover); transform: translate(-1px, -1px); box-shadow: 4px 4px 0 rgba(60, 46, 30, 0.3); }
+    .generate-btn:hover:not(:disabled) { background: var(--accent-hover); transform: translate(-1px, -1px); box-shadow: var(--shadow-button-hover); }
     .generate-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
     .hint { font-size: 0.75rem; color: var(--text-dim); text-align: center; margin: 0; }
-    .error { font-size: 0.75rem; color: #8a3626; margin: 0; }
+    .error { font-size: 0.75rem; color: var(--danger); margin: 0; }
   `]
 })
 export class RouteFormComponent {
