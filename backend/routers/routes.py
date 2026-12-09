@@ -7,7 +7,7 @@ import io
 import os
 from concurrent.futures import ThreadPoolExecutor
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
 from fastapi.responses import StreamingResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -141,7 +141,7 @@ async def download_gpx(
 
 @router.get("/history", response_model=list[RouteResult])
 async def get_history(
-    limit: int = 20,
+    limit: int = Query(20, ge=1, le=500),
     db: AsyncSession = Depends(get_db),
     athlete_id: int = Depends(get_current_user),
 ):

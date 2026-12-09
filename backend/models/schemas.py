@@ -4,7 +4,7 @@
 #          not raw dicts. "from_attributes=True" allows building from ORM rows.
 
 from datetime import datetime
-from typing import Optional
+from typing import Literal, Optional
 from pydantic import BaseModel, Field
 
 
@@ -144,7 +144,7 @@ class PendingCounts(BaseModel):
 class GraphStatusResponse(BaseModel):
     """Polled by Angular's map-building-banner while a graph is being built."""
     city_key: str
-    status: str        # "ready" | "building" | "not_found"
+    status: Literal["ready", "building", "not_found", "error"]
     progress_pct: int  # 0-100
     node_count: Optional[int] = None
     edge_count: Optional[int] = None

@@ -5,7 +5,7 @@ import asyncio
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -84,7 +84,7 @@ async def sync_rides(
 
 @router.get("", response_model=list[RideOut])
 async def list_rides(
-    limit: int = 200,
+    limit: int = Query(200, ge=1, le=500),
     db: AsyncSession = Depends(get_db),
     athlete_id: int = Depends(get_current_user),
 ):
