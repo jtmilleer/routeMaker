@@ -139,7 +139,7 @@ export class RouteFormComponent {
   constructor(private api: RouteApiService, public state: RouteStateService, private pending: PendingRatingsService) {}
 
   generate(): void {
-    const city = this.state['_activeCity'].value;
+    const city = this.state.activeCity;
     if (!city) return;
 
     const params: GenerateRequest = {

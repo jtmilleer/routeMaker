@@ -3,9 +3,10 @@
 //          Polls GET /api/graph/status/{city_key} every 3 seconds.
 //          Displays a progress bar and disappears when status === "ready".
 
-import { Component, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
-import { Subscription, switchMap, takeWhile, timer } from 'rxjs';
+import { Subscription, retry, switchMap, takeWhile, timer } from 'rxjs';
 import { RouteApiService } from '../../../core/services/route-api.service';
 import { RouteStateService } from '../../../core/services/route-state.service';
 
@@ -45,14 +46,15 @@ export class MapBuildingBannerComponent implements OnInit, OnDestroy {
   progress = signal(0);
   private pollSub?: Subscription;
   private cityKey = '';
+  private destroyRef = inject(DestroyRef);
 
   constructor(public state: RouteStateService, private api: RouteApiService) {}
 
   ngOnInit(): void {
     // Watch for graph building state + current city key
-    this.state.graphBuilding$.subscribe(building => {
+    this.state.graphBuilding$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(building => {
       if (building) {
-        const city = (this.state as any)['_activeCity'].value;
+        const city = this.state.activeCity;
         if (city) {
           this.cityKey = city.city_key;
           this.startPolling();
@@ -75,11 +77,17 @@ export class MapBuildingBannerComponent implements OnInit, OnDestroy {
       // error, not_found) is terminal — emit it once, then complete. This
       // guarantees polling can never run forever.
       takeWhile(s => s.status === 'building', true),
-    ).subscribe(status => {
-      this.progress.set(status.progress_pct);
-      if (status.status !== 'building') {
-        this.state.setGraphBuilding(false);
-      }
+      // A failed request would otherwise kill the stream and leave graphBuilding
+      // stuck at true. Retry a few consecutive failures, then give up.
+      retry({ count: 3, delay: 3000, resetOnSuccess: true }),
+    ).subscribe({
+      next: status => {
+        this.progress.set(status.progress_pct);
+        if (status.status !== 'building') {
+          this.state.setGraphBuilding(false);
+        }
+      },
+      error: () => this.state.setGraphBuilding(false),
     });
   }
 
