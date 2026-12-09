@@ -9,8 +9,8 @@ import { CommonModule } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouteStateService } from '../../../core/services/route-state.service';
 import { RouteApiService } from '../../../core/services/route-api.service';
+import { RANK_COLORS } from '../../../shared/utils/rank-colors';
 
-const RANK_COLORS = ['#a8471f', '#5f7a52', '#b8862c', '#5c6b73', '#8a4a5c'];
 // Same flat-ground speed the backend assumes when it trains on generated routes.
 const EST_SPEED_MPH = 15;
 const CHART_W = 300, CHART_H = 70;

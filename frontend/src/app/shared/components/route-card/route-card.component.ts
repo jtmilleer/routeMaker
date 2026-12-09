@@ -6,8 +6,7 @@
 import { Component, computed, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouteResult } from '../../../core/services/route-api.service';
-
-const RANK_COLORS = ['#a8471f', '#5f7a52', '#b8862c', '#5c6b73', '#8a4a5c'];
+import { RANK_COLORS } from '../../utils/rank-colors';
 
 @Component({
   selector: 'app-route-card',

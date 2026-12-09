@@ -16,6 +16,7 @@ import { RouteStateService, ActiveCity } from '../../core/services/route-state.s
 import { RouteResult } from '../../core/services/route-api.service';
 import { decodePolyline } from '../../shared/utils/polyline';
 import { BASEMAP_TILE_URL } from '../../shared/utils/map-tiles';
+import { RANK_COLORS } from '../../shared/utils/rank-colors';
 
 // Fix Leaflet default marker icon path issue with bundlers
 const iconDefault = L.icon({
@@ -26,7 +27,6 @@ const iconDefault = L.icon({
 });
 L.Marker.prototype.options.icon = iconDefault;
 
-const ROUTE_COLORS = ['#a8471f', '#5f7a52', '#b8862c', '#5c6b73', '#8a4a5c'];
 // Extra top padding when fitting a route so it isn't hidden under the detail panel.
 const ROUTE_FIT_PADDING: L.FitBoundsOptions = { paddingTopLeft: [30, 200], paddingBottomRight: [30, 30] };
 
@@ -146,7 +146,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     });
 
     routes.forEach((route, i) => {
-      const color = ROUTE_COLORS[i % ROUTE_COLORS.length];
+      const color = RANK_COLORS[i % RANK_COLORS.length];
       const layers: L.Polyline[] = [];
       const score = route.predicted_score != null ? ` | ${route.predicted_score}/10` : '';
       const tooltip = `#${i + 1}${score} | ${route.distance_mi}mi | ${route.elevation_ft}ft`;
