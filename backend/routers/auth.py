@@ -51,8 +51,7 @@ async def strava_callback(
       2. Exchange code for tokens
       3. Enforce whitelist if configured
       4. Upsert user + tokens in DB
-      5. Seed user's model from global baseline if first login
-      6. Issue JWT and redirect Angular to /auth/callback#token=...
+      5. Issue JWT and redirect Angular to /auth/callback#token=...
     """
     # User clicked "Cancel" on Strava, or Strava returned an error / no code
     if error or not code:

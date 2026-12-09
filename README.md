@@ -7,15 +7,18 @@ Started as a collection of Python scripts for generating routes around Iowa City
 ## How it works
 
 1. You log in with Strava. The app imports your ride history.
-2. You rate rides on a 1-10 scale. These ratings train a personal GradientBoostingRegressor model (scikit-learn).
+2. You rate rides on a 1-10 scale. These ratings train a personal GradientBoostingRegressor model (scikit-learn). There's no shared starting model: the route builder unlocks once your first 10 ratings have trained one.
 3. When you generate routes, the backend loads an OpenStreetMap road network graph (via OSMnx), runs A* pathfinding to build lollipop loops near your target distance, scores each candidate with your model, and returns the top 5.
 4. After you ride a generated route, you rate it too. Every 10 ratings, the model retrains automatically in the background.
 
 **Route types:**
 - **Regular** -- standard loops, scored by your model
 - **Hilly** -- routing weights favor roads with steeper grades
-- **Historic** -- biases toward roads you've ridden frequently (your comfort roads)
+- **Historic** -- loops that pass historic sites from the National Register of Historic Places (NPS map service, with a local CSV fallback)
 - **Novel** -- penalizes roads you've already ridden so you explore new ones
+- **Coverage** -- generated from the Coverage page: loops that favor streets you haven't ridden yet within a radius of your saved home base
+
+The Coverage page also shows how much of the street network around your home base you've ridden (ridden vs. unridden streets and a "% covered" stat). To match rides to streets accurately, the backend backfills each ride's full-resolution GPS track from Strava in the background.
 
 Road network graphs are cached per-city and shared across users. Building a new city graph from scratch takes 5-15 minutes (downloads OSM data, strips highways, adds SRTM elevation to every node, computes edge grades, extracts the largest connected component). Iowa City, Madison, and Des Moines are pre-seeded.
 
@@ -112,22 +115,25 @@ backend/
   main.py              # FastAPI app, CORS, startup (table creation, graph seeding)
   core/                # config (pydantic-settings), db engine, JWT security
   models/              # SQLAlchemy ORM models, Pydantic request/response schemas
-  routers/             # auth (Strava OAuth), routes, rides, ratings, graph
+  routers/             # auth (Strava OAuth), routes, rides, ratings, graph, coverage
   services/
-    graph_service.py   # OSMnx graph download/cache/spatial index, ridden-edge marking
-    model_service.py   # per-user .pkl model loading, prediction, retraining
-    strava_service.py  # all Strava API calls, token refresh
+    graph_service.py     # OSMnx graph download/cache/spatial index, ridden-edge marking
+    route_service.py     # A* candidate loop generation, scoring, GPX output
+    coverage_service.py  # street coverage % and gap-filling coverage loops
+    model_service.py     # per-user .pkl model loading, prediction, retraining
+    strava_service.py    # all Strava API calls, token refresh
+    track_service.py     # background backfill of full-resolution GPS tracks from Strava
 frontend/
   src/app/
-    features/          # landing, route-builder, rate-rides, rate-generated
-    core/              # auth service, route API/state services, guards, interceptors
-    shared/            # city selector, map building banner, loading overlay
+    features/          # landing, route-builder, map-view, rate (rides + generated), coverage
+    core/              # auth, route API/state, pending-ratings and ride-sync services, guards, interceptors
+    shared/            # app shell (nav), city selector, map building banner, loading overlay, route card, utils
 src/                   # original CLI scripts (generate_routes.py, train_model.py, etc.)
 ```
 
 ## Notes
 
-- Per-user models live in `data/models/`. New users start with a copy of the global baseline model.
+- Per-user models live in `data/models/`. New users have no model until their first 10 ratings train one; the route builder is locked until then.
 - Road network graphs are in `data/graphs/` (~100MB+ per city as graphml). They're shared across users.
 - Switch to Postgres by changing `DATABASE_URL` in `.env` to `postgresql+asyncpg://...` -- no code changes needed.
 - The `src/` directory has the original standalone Python scripts that this project grew out of.

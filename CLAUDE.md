@@ -20,7 +20,8 @@ frontend runs via npm from `frontend/`.
 
 ```
 # Backend (from repo root, venv active)
-.\backend\.venv\Scripts\Activate.ps1
+.\backend\.venv\Scripts\Activate.ps1   # Windows (PowerShell)
+source backend/.venv/bin/activate      # Linux / macOS
 python -m backend                    # serves on :8000, docs at /docs
 
 # Frontend
@@ -73,7 +74,9 @@ it states the file's contract more precisely than inferring from code.
     `_build_status` tracks async build progress for polling. Graphs are shared across
     all users, not per-user.
   - `model_service.py` — per-user model load/predict/retrain. Cache: memory → user's
-    `.pkl` on disk → copy of `global_baseline.pkl` for first-time users. Feature
+    `.pkl` on disk. There is no global baseline: a new user has no model until their
+    first retrain at `RETRAIN_THRESHOLD` ratings, and route generation is locked until
+    then (`has_model()` gates it). Feature
     engineering in `predict_score()` must mirror `src/train_model.py` exactly (same
     input shape the model was trained on) — a mismatch silently produces bad scores,
     not an error.
@@ -81,6 +84,9 @@ it states the file's contract more precisely than inferring from code.
   - `coverage_service.py` — the "100% coverage" feature (ride matching against the
     graph to compute street coverage %, generate gap-filling loops).
   - `strava_service.py` — all Strava API calls + token refresh.
+  - `track_service.py` — paced background backfill of each ride's full-resolution GPS
+    track from Strava's streams API into `Ride.track_polyline` (for accurate coverage
+    matching); one task per athlete, resumed on startup.
 - CPU-bound work (route generation, coverage computation) runs via
   `loop.run_in_executor(ThreadPoolExecutor, ...)` from the router — never blocks the
   async event loop. Follow this pattern for any new CPU-heavy endpoint.
@@ -117,17 +123,27 @@ it states the file's contract more precisely than inferring from code.
   expire mid-session.
 - `core/services/route-state.service.ts` — shared UI/route state across route-builder
   subcomponents.
-- `features/` — one folder per page (`landing`, `route-builder`, `rate-rides`,
-  `rate-generated`, `coverage`, `map-view`). `route-builder/` further splits into
-  `route-form/` and `route-results/` subcomponents.
-- `shared/components/` — cross-feature UI (`city-selector`, `map-building-banner`,
+- `core/services/pending-ratings.service.ts` — unrated rides + generated routes count
+  for the "Rate" nav badge. `core/services/ride-sync.service.ts` — the one shared
+  Strava sync (run on app load by the shell; sync buttons reuse it, `synced$` notifies
+  pages to reload).
+- `features/` — one folder per page (`landing`, `route-builder`, `rate`, `coverage`)
+  plus `map-view` (the builder's Leaflet map). `route-builder/` further splits into
+  `route-form/`, `route-results/` and `route-detail/` (selected-route panel over the
+  map). `rate/` holds `rate-shell.component.ts` (Rides/Generated sub-nav) with
+  `rate-rides/` and `rate-generated/` as its child routes.
+- `shared/components/` — cross-feature UI (`app-shell` — persistent nav + router-outlet
+  for everything under `/app`, `city-selector`, `map-building-banner`,
   `loading-overlay`, `route-card`).
+- `shared/utils/` — `polyline.ts` (encoded-polyline decoder) and `map-tiles.ts` (the
+  single CARTO basemap tile URL).
 
 ### Design system — "Field Guide"
 
 The whole app (not just landing) follows a warm paper/trail-map visual identity, defined
 in `frontend/src/styles.css` `:root` and documented in
-`docs/superpowers/specs/2026-07-20-frontend-redesign-design.md`. Key tokens: `--bg-primary`
+`docs/superpowers/specs/2026-07-20-frontend-redesign-design.md` (the app shell / nav
+layout is in `2026-08-07-app-shell-navigation-design.md`). Key tokens: `--bg-primary`
 (paper cream `#e0d5b8`), `--accent` (rust/terracotta `#a8471f`), `--font-display`
 (Fraunces serif for headings), `--font-primary` (Inter). Leaflet basemap uses CARTO's
 warm "Voyager" tiles, not a dark tile set. **New UI work should reuse these tokens
