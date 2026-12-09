@@ -15,6 +15,8 @@
   --bg-primary: #e0d5b8;
   --bg-secondary: #efe7d8;
   --bg-surface: #efe7d8;
+  /* Paper shade between --bg-primary and --bg-secondary (banner gradient) */
+  --bg-muted: #e6dcc4;
 
   /* Text hierarchy — ink on paper */
   --text-primary: #3c2e1e;
@@ -39,8 +41,24 @@
   --surface-active: rgba(168, 71, 31, 0.12);
   --surface-active-border: rgba(168, 71, 31, 0.35);
 
+  /* Danger — brick red for errors (text, plus tinted error boxes) */
+  --danger: #8a3626;
+  --danger-tint: rgba(178, 58, 46, 0.1);
+  --danger-border: rgba(178, 58, 46, 0.35);
+
+  /* Sage — muted green for "positive" tags (e.g. historic sites) */
+  --sage-ink: #45592f;
+  --sage-tint: rgba(95, 122, 82, 0.14);
+  --sage-border: rgba(95, 122, 82, 0.35);
+
+  /* Shadows — hard offset ink shadows (printed / trail-poster look) */
+  --shadow-card: 3px 3px 0 rgba(60, 46, 30, 0.18);
+  --shadow-button: 3px 3px 0 rgba(60, 46, 30, 0.25);
+  --shadow-button-hover: 4px 4px 0 rgba(60, 46, 30, 0.3);
+
   /* Strava brand (only used on the login button) */
   --strava-orange: #fc4c02;
+  --on-strava: #fff;
 }
 
 *, *::before, *::after {

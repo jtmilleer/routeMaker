@@ -95,10 +95,10 @@ import { LoadingOverlayComponent } from '../../shared/components/loading-overlay
       display: block; text-align: center; padding: 0.75rem;
       background: var(--accent); color: var(--on-accent);
       border-radius: 4px; font-weight: 700; text-decoration: none;
-      box-shadow: 3px 3px 0 rgba(60, 46, 30, 0.25);
+      box-shadow: var(--shadow-button);
       transition: all 0.15s;
     }
-    .locked-btn:hover { background: var(--accent-hover); transform: translate(-1px, -1px); box-shadow: 4px 4px 0 rgba(60, 46, 30, 0.3); }
+    .locked-btn:hover { background: var(--accent-hover); transform: translate(-1px, -1px); box-shadow: var(--shadow-button-hover); }
   `]
 })
 export class RouteBuilderComponent implements OnInit {

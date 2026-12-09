@@ -28,7 +28,7 @@ import { RouteStateService } from '../../../core/services/route-state.service';
   `,
   styles: [`
     .banner {
-      background: linear-gradient(90deg, var(--bg-secondary), #e6dcc4);
+      background: linear-gradient(90deg, var(--bg-secondary), var(--bg-muted));
       border-bottom: 2px solid var(--surface-active-border);
       padding: 0.625rem 1.5rem;
       z-index: 50;

@@ -128,7 +128,7 @@ const AUTH_ERROR_MESSAGES: Record<string, string> = {
       align-items: center;
       gap: 0.625rem;
       background: var(--strava-orange);
-      color: #fff;
+      color: var(--on-strava);
       border: none;
       border-radius: 4px;
       padding: 1rem 2rem;
@@ -137,19 +137,19 @@ const AUTH_ERROR_MESSAGES: Record<string, string> = {
       font-family: var(--font-primary);
       cursor: pointer;
       transition: transform 0.15s, box-shadow 0.15s;
-      box-shadow: 3px 3px 0 rgba(60, 46, 30, 0.25);
+      box-shadow: var(--shadow-button);
       width: 100%;
       justify-content: center;
     }
     .strava-btn:hover:not(:disabled) {
       transform: translate(-1px, -1px);
-      box-shadow: 4px 4px 0 rgba(60, 46, 30, 0.3);
+      box-shadow: var(--shadow-button-hover);
     }
     .strava-btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .auth-error {
-      background: rgba(178, 58, 46, 0.1);
-      border: 1px solid rgba(178, 58, 46, 0.35);
-      color: #8a3626;
+      background: var(--danger-tint);
+      border: 1px solid var(--danger-border);
+      color: var(--danger);
       border-radius: 4px;
       padding: 0.75rem 1rem;
       margin-bottom: 1rem;
