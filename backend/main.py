@@ -31,24 +31,14 @@ async def lifespan(app: FastAPI):
     """
     Run once on startup (before yield) and shutdown (after yield):
     1. Ensure data directories exist
-    2. Migrate legacy graph/model files to the shared data location
-    3. Create all DB tables (idempotent)
-    4. Load/seed preset city graphs (Iowa City, Madison, Des Moines)
-    5. Resume any unfinished GPS track backfills
+    2. Create all DB tables (idempotent)
+    3. Load/seed preset city graphs (Iowa City, Madison, Des Moines)
+    4. Resume any unfinished GPS track backfills
     """
     # Ensure data directories exist
     os.makedirs(settings.graphs_dir, exist_ok=True)
     os.makedirs(settings.models_dir, exist_ok=True)
     os.makedirs(os.path.join(settings.data_dir, "gpx"), exist_ok=True)
-
-    # Migrate the existing Iowa City graph to the new shared location if needed
-    old_graph = os.path.join(os.path.dirname(__file__), "..", "data", "iowa_city_network.graphml")
-    iowa_key = "41.65_-91.53"
-    new_graph = os.path.join(settings.graphs_dir, f"{iowa_key}.graphml")
-    if os.path.exists(old_graph) and not os.path.exists(new_graph):
-        import shutil
-        logger.info("Migrating existing Iowa City graph to new location...")
-        shutil.copy2(old_graph, new_graph)
 
     await create_tables()
     logger.info("Database tables ready")
