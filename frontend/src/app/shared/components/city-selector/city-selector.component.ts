@@ -49,12 +49,12 @@ const CITY_DISPLAY_NAMES: Record<string, string> = {
       <div class="custom-inputs" *ngIf="customMode()">
         <input
           id="custom-lat-input"
-          type="number" placeholder="Latitude" step="0.0001"
+          type="number" placeholder="Latitude" step="0.0001" aria-label="Latitude"
           class="coord-input" [ngModel]="customLat()" (ngModelChange)="customLat.set($event)"
         >
         <input
           id="custom-lng-input"
-          type="number" placeholder="Longitude" step="0.0001"
+          type="number" placeholder="Longitude" step="0.0001" aria-label="Longitude"
           class="coord-input" [ngModel]="customLng()" (ngModelChange)="customLng.set($event)"
         >
         <button class="set-btn" (click)="setCustomPin()" id="set-custom-pin-btn">Set Location</button>
